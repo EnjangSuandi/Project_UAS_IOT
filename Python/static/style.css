@@ -1,0 +1,243 @@
+/* --- 1. RESET & VARIABLES --- */
+:root {
+    --primary-red: #d32f2f;
+    --accent-red: #ff5252;
+    --dark-bg: #ffdcdc;
+    --light-bg: #fff8f8;
+    --card-bg: #ffffff;
+    --text-dark: #2c3e50;
+    --text-light: #ecf0f1;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--light-bg);
+    color: var(--text-dark);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* --- 2. SIDEBAR --- */
+.sidebar {
+    width: 260px;
+    background-color: var(--dark-bg);
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 15px rgba(0,0,0,0.1);
+    z-index: 100;
+}
+
+.brand {
+    background-color: var(--primary-red);
+    padding: 25px;
+    text-align: center;
+}
+
+.brand h2 {
+    font-size: 1.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+    color: white;
+}
+
+.nav-menu { flex: 1; padding-top: 20px; }
+
+.nav-item {
+    padding: 18px 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-left: 5px solid transparent;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.nav-item:hover { background-color: rgba(255, 255, 255, 0.05); color: #fd6f6f; }
+
+.nav-item.active {
+    background-color: rgba(211, 47, 47, 0.1);
+    border-left-color: var(--accent-red);
+    color: var(--primary-red);
+}
+
+/* --- 3. CONTENT & LAYOUT --- */
+.main-content {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+.section { display: none; animation: fadeIn 0.4s ease-in-out; }
+.section.active-view { display: block; }
+
+.header-title {
+    margin-bottom: 30px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    border-bottom: 2px solid #fd6f6f;
+    padding-bottom: 25px;
+    color: var(--primary-red);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 25px;
+}
+
+/* Grid Khusus 3 Kolom Sejajar */
+.grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr; 
+    gap: 25px;
+}
+
+.full-width { grid-column: 1 / -1; }
+
+/* --- 4. CARDS --- */
+.card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--primary-red);
+    transition: transform 0.2s;
+    position: relative;
+    margin-bottom: 25px;
+    /* UPDATE: Text Align default (Kiri) */
+    text-align: left; 
+}
+
+.card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+
+.card h3 {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.card-header-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.value-display {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 10px 0;
+    color: var(--text-dark);
+}
+
+/* --- 5. STYLE KHUSUS RIWAYAT GETARAN (KOTAK KECIL) --- */
+.vib-compact {
+    display: flex;
+    justify-content: space-between; /* Jarak antar item rata */
+    align-items: center;
+    padding-top: 5px;
+}
+
+.vib-item {
+    text-align: center; /* Hanya angka di dalam kotak ini yang tengah */
+    flex: 1;
+    border-right: 1px solid #eee;
+}
+
+.vib-item:last-child { border-right: none; }
+
+.vib-item h4 {
+    font-size: 0.75rem;
+    color: #95a5a6;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.vib-item .vib-number {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--primary-red);
+}
+
+/* --- 6. BUTTONS --- */
+.btn-group { display: flex; gap: 10px; margin-top: 15px; }
+
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    color: white;
+    transition: 0.2s;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    flex: 1;
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 4px;
+    color: var(--text-dark);
+    transition: 0.2s;
+}
+
+.btn-small:hover { background: #f1f1f1; }
+.btn-open { background-color: var(--success); }
+.btn-close { background-color: var(--danger); }
+.btn-blue { background-color: var(--success); flex: initial; }
+.btn-gray { background-color: var(--danger); flex: initial; }
+
+/* --- 7. STATUS BADGES --- */
+.status-badge {
+    display: inline-block;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: white;
+    float: right; /* Kembali ke kanan atas */
+}
+
+.bg-success { background-color: var(--success); }
+.bg-danger { background-color: var(--danger); }
+.bg-off { background-color: var(--danger); }
+
+/* --- 8. TABLE & CAMERA --- */
+.table-container { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+th { background-color: #f8f9fa; color: #7f8c8d; font-size: 0.85rem; text-transform: uppercase; }
+.log-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
+.camera-container { border-radius: 8px; overflow: hidden; border: 1px solid #ddd; background: #000; }
+.camera-container img { display: block; width: 100%; }
+.chart-wrapper { position: relative; height: 300px; width: 100%; }
+
+/* --- RESPONSIVE --- */
+@media (max-width: 900px) {
+    .grid-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+    body { flex-direction: column; overflow: auto; }
+    .sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 10px; }
+    .brand { padding: 15px; background: none; }
+    .nav-menu { display: flex; padding: 0; }
+    .nav-item { padding: 15px; border-left: none; border-bottom: 4px solid transparent; }
+    .nav-item.active { background: none; border-left: none; border-bottom-color: var(--accent-red); }
+    .main-content { padding: 15px; }
+    .btn-group { flex-direction: column; }
+    .card-header-group { flex-direction: column; align-items: flex-start; gap: 10px; }
+}

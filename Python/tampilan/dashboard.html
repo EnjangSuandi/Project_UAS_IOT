@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Factory Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">
+            <h2>SAFETY<br>MONITOR</h2>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="showView('operator', this)">Dashboard Operator</div>
+            <div class="nav-item" onclick="showView('pegawai', this)">Dashboard Pegawai</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="operator" class="section active-view">
+            <h1 class="header-title">Pusat Kontrol Operator</h1>
+            
+            <div class="grid">
+                <div class="card">
+                    <span id="doorStatusBadge" class="status-badge bg-off">TERKUNCI</span>
+                    <h3>Pintu Ruang Produksi</h3>
+                    <div class="value-display" id="doorText">LOCKED</div>
+                    <div class="btn-group">
+                        <button class="btn btn-open" onclick="controlDoor('open')">Buka</button>
+                        <button class="btn btn-close" onclick="controlDoor('close')">Kunci</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Absensi Wajah Pegawai</h3>
+                    <div class="camera-container">
+                        <img src="/video_feed" alt="CCTV Stream">
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <div class="card-header-group">
+                        <h3>Laporan Absensi Pegawai</h3>
+                        <div class="btn-group" style="margin-top: 0;">
+                            <button class="btn btn-blue" onclick="downloadExcel()">Download Excel</button>
+                            <button class="btn btn-gray" onclick="clearLogs()">Hapus Data</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Foto Bukti</th>
+                                    <th>Nama Pegawai</th>
+                                    <th>Waktu Masuk</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="pegawai" class="section">
+            <h1 class="header-title">Monitoring Mesin Pegawai</h1>
+            
+            <div class="grid-3">
+                <div class="card">
+                    <span id="tempStatus" class="status-badge bg-success">AMAN</span>
+                    <h3>Suhu Mesin</h3>
+                    <div class="value-display" id="tempVal">0°C</div>
+                </div>
+                <div class="card">
+                    <span id="vibStatus" class="status-badge bg-success">NORMAL</span>
+                    <h3>Getaran Mesin</h3>
+                    <div class="value-display" id="vibVal">0</div>
+                </div>
+                <div class="card">
+                    <h3>Status Mesin</h3>
+                    <div class="value-display" id="machineVal" style="color: #d32f2f;">OFF</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 25px; padding: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="margin: 0; font-size: 0.85rem;">Riwayat Getaran (Frekuensi Bahaya)</h3>
+                </div>
+                
+                <div class="vib-compact">
+                    <div class="vib-item">
+                        <h4>Hari Ini</h4>
+                        <div class="vib-number" id="vibDaily">0</div>
+                    </div>
+                    <div class="vib-item">
+                        <h4>Minggu Ini</h4>
+                        <div class="vib-number" id="vibWeekly">0</div>
+                    </div>
+                    <div class="vib-item">
+                        <h4>Bulan Ini</h4>
+                        <div class="vib-number" id="vibMonthly">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card full-width" style="margin-top: 25px;">
+                <div class="card-header-group">
+                    <h3>Grafik Riwayat Suhu</h3>
+                    <div class="btn-group" style="margin-top: 0; gap: 5px;">
+                        <button class="btn-small" onclick="loadChart('jam')">1 Jam</button>
+                        <button class="btn-small" onclick="loadChart('hari')">24 Jam</button>
+                        <button class="btn-small" onclick="loadChart('bulan')">30 Hari</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="tempChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GRAFIK SUHU ---
+        let myChart = null;
+
+        function loadChart(mode) {
+            fetch(`/api/history_stats?mode=${mode}`)
+                .then(res => res.json())
+                .then(data => {
+                    const ctx = document.getElementById('tempChart').getContext('2d');
+                    if (myChart) myChart.destroy();
+
+                    myChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.labels,
+                            datasets: [{
+                                label: 'Suhu Mesin (°C)',
+                                data: data.temp,
+                                borderColor: '#d32f2f',
+                                backgroundColor: 'rgba(211, 47, 47, 0.1)',
+                                borderWidth: 2,
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: false } }
+                        }
+                    });
+                });
+        }
+        loadChart('jam');
+
+        // --- UPDATE STATISTIK GETARAN ---
+        function updateVibrationStats() {
+            fetch('/api/vibration_analytics')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('vibDaily').innerText = data.daily;
+                    document.getElementById('vibWeekly').innerText = data.weekly;
+                    document.getElementById('vibMonthly').innerText = data.monthly;
+                });
+        }
+
+        // --- DASHBOARD UMUM ---
+        function showView(viewId, element) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active-view'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active-view');
+            if(element) element.classList.add('active');
+        }
+        function controlDoor(action) { fetch('/api/control_door', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: action}) }); }
+        function downloadExcel() { window.location.href = '/api/export_excel'; }
+        function clearLogs() { if(confirm("Hapus semua?")) fetch('/api/clear_logs', { method: 'POST' }).then(() => { alert("Terhapus!"); updateDashboard(); }); }
+
+        function updateDashboard() {
+            fetch('/api/status').then(r => r.json()).then(data => {
+                updateSensorDisplay(data);
+                const logBody = document.getElementById('logTable');
+                logBody.innerHTML = "";
+                data.logs.slice().reverse().forEach(log => {
+                    const imgSrc = log.image_file ? `/static/data_pegawai_masuk/${log.image_file}` : 'https://via.placeholder.com/60';
+                    logBody.innerHTML += `<tr><td><img src="${imgSrc}" class="log-thumb"></td><td><b>${log.name}</b></td><td>${log.time}</td><td>VERIFIED</td></tr>`;
+                });
+            });
+            updateVibrationStats();
+        }
+
+        function updateSensorDisplay(data) {
+             const doorBadge = document.getElementById('doorStatusBadge');
+             const doorText = document.getElementById('doorText');
+             if (data.door.includes("OPEN")) { doorText.innerText = "UNLOCKED"; doorBadge.innerText = "TERBUKA"; doorBadge.className = "status-badge bg-success"; } 
+             else { doorText.innerText = "LOCKED"; doorBadge.innerText = "TERKUNCI"; doorBadge.className = "status-badge bg-off"; }
+
+             document.getElementById('tempVal').innerText = data.sensors.temp + "°C";
+             
+             const vibValDisplay = document.getElementById('vibVal');
+             if(data.sensors.vib == 1) { vibValDisplay.innerText = "TINGGI"; vibValDisplay.style.color = "#e74c3c"; } 
+             else { vibValDisplay.innerText = "RENDAH"; vibValDisplay.style.color = "#2ecc71"; }
+
+             const machineText = document.getElementById('machineVal');
+             if(data.sensors.machine == 1) { machineText.innerText = "RUNNING"; machineText.style.color = "#2ecc71"; } 
+             else { machineText.innerText = "STOPPED"; machineText.style.color = "#e74c3c"; }
+        }
+
+        setInterval(updateDashboard, 1000);
+    </script>
+</body>
+</html>
